@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>Nova — Smart Calculator</title>
+<style>
+:root{--bg:#090e1b;--panel:#111a2d;--panel2:#17233b;--text:#edf3ff;--muted:#91a0bd;--line:#263653;--accent:#7c9cff;--accent2:#a58bff;--good:#4adea1;--danger:#ff7185;--key:#1a2740;--shadow:0 24px 70px #0007}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#263a69 0,transparent 38%),radial-gradient(ellipse at 100% 100%,#30235d 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:24px}
+.app{width:min(100%,1050px);display:grid;grid-template-columns:minmax(320px,1.25fr) minmax(260px,.75fr);gap:18px}
+.panel{background:linear-gradient(145deg,#121d32f2,#0e1729f2);border:1px solid #ffffff12;border-radius:25px;box-shadow:var(--shadow);backdrop-filter:blur(18px);overflow:hidden}
+.main{padding:24px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{display:flex;gap:11px;align-items:center;font-weight:800;letter-spacing:.3px;font-size:19px}.logo{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#071022;font-size:20px;font-weight:900}.sub{font-size:12px;color:var(--muted);font-weight:500}.top-actions{display:flex;gap:8px}.iconbtn,.modebtn{border:1px solid var(--line);background:#ffffff08;color:var(--text);border-radius:11px;padding:9px 12px;cursor:pointer}.iconbtn:hover,.modebtn:hover{background:#ffffff16}
+.screen{background:linear-gradient(135deg,#0a1223,#111d34);border:1px solid #ffffff0c;border-radius:19px;padding:18px 19px 16px;margin-bottom:15px;min-height:139px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.expression{color:var(--muted);font-size:17px;min-height:28px;text-align:right;overflow-wrap:anywhere}
+.result{font-size:clamp(32px,5vw,47px);font-weight:700;letter-spacing:-1.5px;text-align:right;overflow-wrap:anywhere;line-height:1.2;margin-top:7px}
+.result.error{color:var(--danger);font-size:25px}.screen-foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;color:var(--muted);font-size:11px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}.key{border:1px solid #ffffff0b;background:var(--key);color:var(--text);border-radius:13px;min-height:57px;font-size:17px;font-weight:600;cursor:pointer;transition:.14s transform,.14s background,.14s border;user-select:none}.key:hover{background:#293a5c;border-color:#ffffff20;transform:translateY(-1px)}.key:active{transform:scale(.96)}.key.fn{color:#aebeff;background:#182644;font-size:14px}.key.op{color:#c3b7ff;background:#272449}.key.danger{color:#ff9bab;background:#3a2032}.key.equals{background:linear-gradient(135deg,#7197ff,#9a7aff);color:#081127;font-size:22px;border:0}.key.zero{grid-column:span 2}.key sup{font-size:10px}
+.side{padding:22px;display:flex;flex-direction:column;min-height:100%}.sidehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.sidehead h2{font-size:16px;margin:0}.clear{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px}.clear:hover{color:var(--danger)}.history{display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:450px}.empty{color:var(--muted);text-align:center;padding:55px 12px;font-size:13px}.history-item{padding:12px;border:1px solid #ffffff0c;background:#ffffff06;border-radius:13px;cursor:pointer}.history-item:hover{background:#ffffff10}.hist-exp{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.hist-result{font-size:18px;font-weight:650;text-align:right;margin-top:4px;overflow-wrap:anywhere}.sidebottom{margin-top:auto;padding-top:18px;color:var(--muted);font-size:11px}.memory{display:flex;gap:7px;margin:0 0 12px}.memory button{flex:1;background:#ffffff08;border:1px solid var(--line);border-radius:9px;padding:8px 2px;color:var(--muted);font-size:11px;cursor:pointer}.memory button:hover{color:var(--text);background:#ffffff14}.mode{display:flex;align-items:center;gap:7px}.modebtn{font-size:11px;padding:7px 10px}.modebtn.active{background:#293b62;color:#cbd7ff;border-color:#526ba5}.hint{margin-top:10px;color:var(--muted);font-size:11px}
+body.light{--bg:#eaf0fb;--panel:#fff;--panel2:#f2f5fc;--text:#17223a;--muted:#697894;--line:#d7dfed;--key:#edf2fb;--shadow:0 24px 70px #43547724;background:radial-gradient(ellipse at 15% 0%,#c9d8ff,transparent 38%),radial-gradient(ellipse at 100% 100%,#e0d3ff,transparent 35%),var(--bg)}
+body.light .panel{background:#ffffffdb;border-color:#fff}.light .screen{background:linear-gradient(135deg,#f4f7ff,#eaf0fc)}body.light .key.fn{background:#e4ebfc;color:#435d9c}body.light .key.op{background:#eee9ff;color:#6552a8}body.light .key.danger{background:#ffebef;color:#bd4058}body.light .screen{background:linear-gradient(135deg,#f4f7ff,#eaf0fc)}
+@media(max-width:760px){body{padding:12px}.app{grid-template-columns:1fr;max-width:520px}.main{padding:17px}.side{min-height:210px}.history{max-height:220px}.key{min-height:52px}.top{margin-bottom:15px}}
+@media(max-width:380px){.keys{gap:6px}.key{min-height:48px;font-size:15px}.key.fn{font-size:12px}.main{padding:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="panel main">
+  <div class="top">
+    <div class="brand"><div class="logo">N</div><div>nova <div class="sub">SMART CALCULATOR</div></div></div>
+    <div class="top-actions"><button class="iconbtn" id="themeBtn" title="Toggle theme">☼</button><button class="iconbtn" id="copyBtn" title="Copy answer">⧉</button></div>
+  </div>
+  <div class="screen">
+    <div class="expression" id="expression" aria-label="Expression">0</div>
+    <div class="result" id="result" aria-live="polite">0</div>
+    <div class="screen-foot"><span id="status">Ready</span><span id="memoryStatus">M: 0</span></div>
+  </div>
+  <div class="memory">
+    <button data-action="mc">MC</button><button data-action="mr">MR</button><button data-action="mplus">M+</button><button data-action="mminus">M−</button><button data-action="ms">MS</button>
+  </div>
+  <div class="keys" id="keys">
+    <button class="key fn" data-insert="sin(">sin</button><button class="key fn" data-insert="cos(">cos</button><button class="key fn" data-insert="tan(">tan</button><button class="key fn" data-insert="log(">log</button><button class="key fn" data-insert="ln(">ln</button>
+    <button class="key fn" data-insert="sqrt(">√</button><button class="key fn" data-insert="^2">x²</button><button class="key fn" data-insert="^">xʸ</button><button class="key fn" data-insert="π">π</button><button class="key fn" data-insert="e">e</button>
+    <button class="key danger" data-action="clear">AC</button><button class="key danger" data-action="delete">⌫</button><button class="key op" data-insert="(">(</button><button class="key op" data-insert=")">)</button><button class="key op" data-insert="÷">÷</button>
+    <button class="key" data-insert="7">7</button><button class="key" data-insert="8">8</button><button class="key" data-insert="9">9</button><button class="key op" data-insert="×">×</button><button class="key fn" data-insert="%">%</button>
+    <button class="key" data-insert="4">4</button><button class="key" data-insert="5">5</button><button class="key" data-insert="6">6</button><button class="key op" data-insert="−">−</button><button class="key fn" data-insert="!">n!</button>
+    <button class="key" data-insert="1">1</button><button class="key" data-insert="2">2</button><button class="key" data-insert="3">3</button><button class="key op" data-insert="+">+</button><button class="key fn" data-action="ans">Ans</button>
+    <button class="key zero" data-insert="0">0</button><button class="key" data-insert=".">.</button><button class="key fn" data-action="sign">±</button><button class="key equals" data-action="equals">=</button>
+  </div>
+  <div class="hint">Keyboard supported · Enter = calculate · Esc = clear · Backspace = delete</div>
+</section>
+<aside class="panel side">
+  <div class="sidehead"><h2>Calculation history</h2><button class="clear" id="clearHistory">Clear all</button></div>
+  <div class="history" id="history"><div class="empty">Your calculations will appear here.</div></div>
+  <div class="sidebottom">
+    <div class="mode"><span>Angle mode</span><button class="modebtn active" id="degBtn">DEG</button><button class="modebtn" id="radBtn">RAD</button></div>
+    <div class="hint">Precision: full floating-point calculation, rounded only for display. Tap a history item to reuse its answer.</div>
+  </div>
+</aside>
+</div>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+let expr='', answer=0, lastAnswer=0, memory=0, justEvaluated=false, angle='DEG', history=[];
+const expressionEl=$('expression'), resultEl=$('result'), statusEl=$('status');
+const pretty=s=>String(s).replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+function format(n){
+ if(!Number.isFinite(n)) throw Error(n===Infinity||n===-Infinity?'Result is infinite':'Invalid result');
+ if(Object.is(n,-0)) n=0;
+ // Avoid displaying binary floating-point noise while retaining useful precision.
+ return Number(n.toPrecision(12)).toString();
+}
+function update(){
+ expressionEl.textContent=expr?pretty(expr):'0';
+ try{
+  if(!expr){resultEl.textContent='0';resultEl.classList.remove('error');statusEl.textContent='Ready';return}
+  const v=evaluate(expr); resultEl.textContent=format(v);resultEl.classList.remove('error');statusEl.textContent='Preview';
+ }catch(e){resultEl.textContent='…';resultEl.classList.remove('error');statusEl.textContent='Enter a valid expression'}
+ $('memoryStatus').textContent='M: '+format(memory);
+}
+function tokenize(s){
+ s=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\s/g,'');
+ const tokens=[];let i=0;
+ while(i<s.length){
+  const rest=s.slice(i); let m;
+  if((m=rest.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i))){tokens.push({t:'num',v:Number(m[0])});i+=m[0].length;continue}
+  if((m=rest.match(/^[a-zA-Z]+/))){tokens.push({t:'id',v:m[0].toLowerCase()});i+=m[0].length;continue}
+  const c=s[i];if('+-*/^()%!'.includes(c)){tokens.push({t:c,v:c});i++;continue}
+  if(c==='π'){tokens.push({t:'num',v:Math.PI});i++;continue}
+  throw Error('Unexpected character');
+ }
+ return tokens;
+}
+function evaluate(source){
+ let ts=tokenize(source),p=0;
+ const peek=()=>ts[p],take=()=>ts[p++];
+ const implicit=()=>{let a=peek();return a&&(a.t==='num'||a.t==='id'||a.t==='(')};
+ function primary(){
+  let t=take();if(!t)throw Error('Incomplete');
+  if(t.t==='num')return t.v;
+  if(t.t==='+'||t.t==='-'){let v=primary();return t.t==='-'?-v:v}
+  if(t.t==='('){let v=add();if(!peek()||take().t!==')')throw Error('Missing )');return v}
+  if(t.t==='id'){
+   if(t.v==='pi')return Math.PI;if(t.v==='e')return Math.E;
+   if(t.v==='ans')return lastAnswer;
+   if(['sin','cos','tan','asin','acos','atan','sqrt','log','ln','abs','floor','ceil','round'].includes(t.v)){
+    if(!peek()||take().t!=='(')throw Error('Function needs (');
+    let v=add();if(!peek()||take().t!==')')throw Error('Missing )');
+    if(t.v==='sin')return Math.sin(angle==='DEG'?v*Math.PI/180:v);
+    if(t.v==='cos')return Math.cos(angle==='DEG'?v*Math.PI/180:v);
+    if(t.v==='tan')return Math.tan(angle==='DEG'?v*Math.PI/180:v);
+    if(t.v==='asin'){let r=Math.asin(v);return angle==='DEG'?r*180/Math.PI:r}
+    if(t.v==='acos'){let r=Math.acos(v);return angle==='DEG'?r*180/Math.PI:r}
+    if(t.v==='atan'){let r=Math.atan(v);return angle==='DEG'?r*180/Math.PI:r}
+    if(t.v==='sqrt'){if(v<0)throw Error('Square root of negative number');return Math.sqrt(v)}
+    if(t.v==='log'){if(v<=0)throw Error('Log domain error');return Math.log10(v)}
+    if(t.v==='ln'){if(v<=0)throw Error('Log domain error');return Math.log(v)}
+    return ({abs:Math.abs,floor:Math.floor,ceil:Math.ceil,round:Math.round})[t.v](v);
+   }
+  }
+  throw Error('Invalid expression');
+ }
+ function fact(n){if(n<0||!Number.isInteger(n)||n>170)throw Error('Factorial requires an integer from 0 to 170');let r=1;for(let k=2;k<=n;k++)r*=k;return r}
+ function postfix(){let v=primary();while(peek()&&(peek().t==='!'||peek().t==='%')){let op=take().t;v=op==='!'?fact(v):v/100}return v}
+ function power(){let v=postfix();if(peek()&&peek().t==='^'){take();v=Math.pow(v,unary())}return v}
+ function unary(){if(peek()&&(peek().t==='+'||peek().t==='-')){let op=take().t;return op==='-'?-unary():unary()}return power()}
+ function mul(){let v=unary();while(peek()){if(['*','/'].includes(peek().t)){let op=take().t,r=unary();if(op==='/'&&r===0)throw Error('Cannot divide by zero');v=op==='*'?v*r:v/r}else if(implicit()){v*=unary()}else break}return v}
+ function add(){let v=mul();while(peek()&&['+','-'].includes(peek().t)){let op=take().t,r=mul();v=op==='+'?v+r:v-r}return v}
+ let value=add();if(p!==ts.length)throw Error('Incomplete expression');if(!Number.isFinite(value))throw Error('Result is not finite');return value;
+}
+function insert(v){
+ if(justEvaluated&&!['+','−','-','×','÷','/','*','^','!','%'].includes(v))expr='';
+ justEvaluated=false;
+ if(v==='π')expr+='π';else expr+=v;
+ update();
+}
+function calculate(){
+ if(!expr)return;
+ try{let value=evaluate(expr),shown=format(value);lastAnswer=value;answer=value;history.unshift({e:expr,r:shown});history=history.slice(0,50);renderHistory();expr=String(value);justEvaluated=true;expressionEl.textContent=pretty(history[0].e)+' =';resultEl.textContent=shown;resultEl.classList.remove('error');statusEl.textContent='Calculated precisely';}
+ catch(e){resultEl.textContent=e.message;resultEl.classList.add('error');statusEl.textContent='Calculation error'}
+}
+function renderHistory(){
+ const h=$('history');h.innerHTML='';
+ if(!history.length){h.innerHTML='<div class="empty">Your calculations will appear here.</div>';return}
+ history.forEach((item,i)=>{let el=document.createElement('div');el.className='history-item';let a=document.createElement('div'),b=document.createElement('div');a.className='hist-exp';b.className='hist-result';a.textContent=pretty(item.e);b.textContent=item.r;el.append(a,b);el.addEventListener('click',()=>{expr=String(Number(item.r));lastAnswer=Number(item.r);justEvaluated=true;update()});h.append(el)});
+}
+function act(a){
+ if(a==='clear'){expr='';justEvaluated=false;update()}
+ if(a==='delete'){expr=expr.slice(0,-1);justEvaluated=false;update()}
+ if(a==='equals')calculate();
+ if(a==='ans')insert('ans');
+ if(a==='sign'){if(expr)expr=expr.startsWith('-(')&&expr.endsWith(')')?expr.slice(2,-1):'-('+expr+')';else expr='-';justEvaluated=false;update()}
+ if(a==='mc')memory=0;
+ if(a==='mr')insert(String(memory));
+ if(a==='mplus'||a==='mminus'||a==='ms'){try{let v=expr?evaluate(expr):lastAnswer;if(a==='mplus')memory+=v;if(a==='mminus')memory-=v;if(a==='ms')memory=v}catch{}}
+ $('memoryStatus').textContent='M: '+format(memory);
+}
+$('keys').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.insert!==undefined)insert(b.dataset.insert);else if(b.dataset.action)act(b.dataset.action)});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/^[0-9.]$/.test(e.key))insert(e.key);
+ else if(['+','-','*','/','(',')','%','^'].includes(e.key))insert(e.key);
+ else if(e.key==='Enter'||e.key==='='){e.preventDefault();calculate()}
+ else if(e.key==='Backspace')act('delete');else if(e.key==='Escape')act('clear');
+ else if(e.key==='!')insert('!');
+});
+$('clearHistory').onclick=()=>{history=[];renderHistory()};
+$('themeBtn').onclick=()=>document.body.classList.toggle('light');
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(resultEl.textContent);statusEl.textContent='Answer copied'}catch{statusEl.textContent='Clipboard unavailable'}};
+function setAngle(a){angle=a;$('degBtn').classList.toggle('active',a==='DEG');$('radBtn').classList.toggle('active',a==='RAD');update()}
+$('degBtn').onclick=()=>setAngle('DEG');$('radBtn').onclick=()=>setAngle('RAD');
+update();
+})();
+</script>
+</body>
+</html>
